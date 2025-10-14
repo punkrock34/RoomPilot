@@ -67,3 +67,6 @@ eslintcache
 /publish/
 /artifacts/
 /wwwroot/assets/
+
+### === Docker ===
+data/
