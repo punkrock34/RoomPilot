@@ -1,11 +1,14 @@
 using Microsoft.EntityFrameworkCore;
+using RoomPilot.Contract.Services;
 using RoomPilot.Data;
+using RoomPilot.Services;
 
 var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddControllersWithViews();
 builder.Services.AddDbContext<AppDbContext>(options =>
     options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection")));
+builder.Services.AddScoped<IRoomService, RoomService>();
 
 var app = builder.Build();
 
