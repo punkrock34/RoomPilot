@@ -18,35 +18,68 @@ public class RoomController : ControllerBase
     [HttpGet]
     public async Task<IActionResult> GetAll()
     {
-        var rooms = await _roomService.GetAllAsync();
+        IEnumerable<Room> rooms = await _roomService.GetAllAsync();
         return Ok(rooms);
     }
 
     [HttpGet("{id}")]
     public async Task<IActionResult> GetById(int id)
     {
-        var room = await _roomService.GetByIdAsync(id);
-        return room is null ? NotFound() : Ok(room);
+        Room? room = await _roomService.GetByIdAsync(id);
+        return OkOrNotFound(room);
     }
 
     [HttpPost]
-    public async Task<IActionResult> Create(Room room)
+    public async Task<IActionResult> Create([FromBody] Room room)
     {
-        var created = await _roomService.CreateAsync(room);
-        return CreatedAtAction(nameof(GetById), new { id = created.Id }, created);
+        if (room is null)
+            return BadRequest(new { message = "Room payload cannot be null." });
+
+        try
+        {
+            Room? created = await _roomService.CreateAsync(room);
+            return CreatedAtAction(nameof(GetById), new { id = created.Id }, created);
+        }
+        catch (Exception ex)
+        {
+            return HandleError(ex);
+        }
     }
 
     [HttpPut("{id}")]
-    public async Task<IActionResult> Update(int id, Room updatedRoom)
+    public async Task<IActionResult> Update(int id, [FromBody] Room updated)
     {
-        var room = await _roomService.UpdateAsync(id, updatedRoom);
-        return room is null ? NotFound() : Ok(room);
+        if (updated is null)
+            return BadRequest(new { message = "Room payload cannot be null." });
+
+        try
+        {
+            Room? saved = await _roomService.UpdateAsync(id, updated);
+            return OkOrNotFound(saved);
+        }
+        catch (Exception ex)
+        {
+            return HandleError(ex);
+        }
     }
 
     [HttpDelete("{id}")]
     public async Task<IActionResult> Delete(int id)
     {
-        var success = await _roomService.DeleteAsync(id);
-        return success ? NoContent() : NotFound();
+        bool deleted = await _roomService.DeleteAsync(id);
+        if (!deleted)
+            return NotFound(new { message = "Room not found." });
+        return NoContent();
     }
+
+    private IActionResult OkOrNotFound<T>(T? entity) =>
+        entity is null ? NotFound(new { message = "Resource not found." }) : Ok(entity);
+
+    private IActionResult HandleError(Exception ex) =>
+        ex switch
+        {
+            ArgumentException => BadRequest(new { message = ex.Message }),
+            InvalidOperationException => Conflict(new { message = ex.Message }),
+            _ => StatusCode(500, new { message = "Unexpected server error.", detail = ex.Message })
+        };
 }

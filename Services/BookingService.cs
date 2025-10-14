@@ -7,118 +7,118 @@ namespace RoomPilot.Services;
 
 public class BookingService : IBookingService
 {
-	private readonly AppDbContext _context;
+    private readonly AppDbContext _context;
 
-	public BookingService(AppDbContext context) => _context = context;
+    public BookingService(AppDbContext context) => _context = context;
 
-	public async Task<IEnumerable<Booking>> GetAllAsync() =>
-		await BaseQuery()
-			.OrderBy(b => b.StartDate)
-			.ToListAsync();
+    public async Task<IEnumerable<Booking>> GetAllAsync() =>
+        await BaseQuery()
+            .OrderBy(b => b.StartDate)
+            .ToListAsync();
 
-	public async Task<Booking?> GetByIdAsync(int id) =>
-		await BaseQuery()
-			.FirstOrDefaultAsync(b => b.Id == id);
+    public async Task<Booking?> GetByIdAsync(int id) =>
+        await BaseQuery()
+            .FirstOrDefaultAsync(b => b.Id == id);
 
-	public async Task<IEnumerable<Booking>> GetByRoomAsync(int roomId) =>
-		await BaseQuery()
-			.Where(b => b.RoomId == roomId)
-			.OrderBy(b => b.StartDate)
-			.ToListAsync();
+    public async Task<IEnumerable<Booking>> GetByRoomAsync(int roomId) =>
+        await BaseQuery()
+            .Where(b => b.RoomId == roomId)
+            .OrderBy(b => b.StartDate)
+            .ToListAsync();
 
-	public async Task<IEnumerable<Booking>> GetByUserAsync(int userId) =>
-		await BaseQuery()
-			.Where(b => b.UserId == userId)
-			.OrderBy(b => b.StartDate)
-			.ToListAsync();
+    public async Task<IEnumerable<Booking>> GetByUserAsync(int userId) =>
+        await BaseQuery()
+            .Where(b => b.UserId == userId)
+            .OrderBy(b => b.StartDate)
+            .ToListAsync();
 
-	public async Task<Booking> CreateAsync(Booking booking)
-	{
-		await ValidateBookingAsync(booking);
+    public async Task<Booking> CreateAsync(Booking booking)
+    {
+        await ValidateBookingAsync(booking);
 
-		_context.Bookings.Add(booking);
-		await _context.SaveChangesAsync();
+        _context.Bookings.Add(booking);
+        await _context.SaveChangesAsync();
 
-		return booking;
-	}
+        return booking;
+    }
 
-	public async Task<Booking?> UpdateAsync(int id, Booking updated)
-	{
-		var existing = await _context.Bookings.FindAsync(id);
-		if (existing is null) return null;
+    public async Task<Booking?> UpdateAsync(int id, Booking updatedBooking)
+    {
+        Booking? existingBooking = await _context.Bookings.FindAsync(id);
+        if (existingBooking is null) return null;
 
-		await ValidateBookingAsync(updated, id);
+        await ValidateBookingAsync(updatedBooking, id);
 
-		UpdateFields(existing, updated);
+        UpdateFields(existingBooking, updatedBooking);
 
-		await _context.SaveChangesAsync();
-		return existing;
-	}
+        await _context.SaveChangesAsync();
+        return existingBooking;
+    }
 
-	public async Task<bool> DeleteAsync(int id)
-	{
-		var existing = await _context.Bookings.FindAsync(id);
-		if (existing is null) return false;
+    public async Task<bool> DeleteAsync(int id)
+    {
+        Booking? existingBooking = await _context.Bookings.FindAsync(id);
+        if (existingBooking is null) return false;
 
-		_context.Bookings.Remove(existing);
-		await _context.SaveChangesAsync();
-		return true;
-	}
+        _context.Bookings.Remove(existingBooking);
+        await _context.SaveChangesAsync();
+        return true;
+    }
 
-	public async Task<bool> IsRoomAvailableAsync(int roomId, DateTime start, DateTime end, int? excludeBookingId = null)
-	{
-		ValidateRange(start, end);
+    public async Task<bool> IsRoomAvailableAsync(int roomId, DateTime start, DateTime end, int? excludeBookingId = null)
+    {
+        ValidateRange(start, end);
 
-		var overlaps = await _context.Bookings
-			.AsNoTracking()
-			.Where(b =>
-				b.RoomId == roomId &&
-				(excludeBookingId == null || b.Id != excludeBookingId.Value) &&
-				b.StartDate < end && b.EndDate > start)
-			.AnyAsync();
+        bool overlaps = await _context.Bookings
+            .AsNoTracking()
+            .Where(b =>
+                b.RoomId == roomId &&
+                (excludeBookingId == null || b.Id != excludeBookingId.Value) &&
+                b.StartDate < end && b.EndDate > start)
+            .AnyAsync();
 
-		return !overlaps;
-	}
+        return !overlaps;
+    }
 
-	private IQueryable<Booking> BaseQuery() =>
-		_context.Bookings
-			.AsNoTracking()
-			.Include(b => b.User)
-			.Include(b => b.Room);
+    private IQueryable<Booking> BaseQuery() =>
+        _context.Bookings
+            .AsNoTracking()
+            .Include(b => b.User)
+            .Include(b => b.Room);
 
-	private async Task ValidateBookingAsync(Booking booking, int? excludeBookingId = null)
-	{
-		ValidateRange(booking.StartDate, booking.EndDate);
-		await EnsureForeignKeysExistAsync(booking);
-		await EnsureRoomAvailabilityAsync(booking, excludeBookingId);
-	}
+    private async Task ValidateBookingAsync(Booking booking, int? excludeBookingId = null)
+    {
+        ValidateRange(booking.StartDate, booking.EndDate);
+        await EnsureForeignKeysExistAsync(booking);
+        await EnsureRoomAvailabilityAsync(booking, excludeBookingId);
+    }
 
-	private async Task EnsureForeignKeysExistAsync(Booking booking)
-	{
-		if (!await _context.Rooms.AnyAsync(r => r.Id == booking.RoomId))
-			throw new ArgumentException("Room does not exist.", nameof(booking.RoomId));
+    private async Task EnsureForeignKeysExistAsync(Booking booking)
+    {
+        if (!await _context.Rooms.AnyAsync(r => r.Id == booking.RoomId))
+            throw new ArgumentException("Room does not exist.", nameof(booking.RoomId));
 
-		if (!await _context.Users.AnyAsync(u => u.Id == booking.UserId))
-			throw new ArgumentException("User does not exist.", nameof(booking.UserId));
-	}
+        if (!await _context.Users.AnyAsync(u => u.Id == booking.UserId))
+            throw new ArgumentException("User does not exist.", nameof(booking.UserId));
+    }
 
-	private async Task EnsureRoomAvailabilityAsync(Booking booking, int? excludeBookingId)
-	{
-		if (!await IsRoomAvailableAsync(booking.RoomId, booking.StartDate, booking.EndDate, excludeBookingId))
-			throw new InvalidOperationException("Room is already booked for the selected interval.");
-	}
+    private async Task EnsureRoomAvailabilityAsync(Booking booking, int? excludeBookingId)
+    {
+        if (!await IsRoomAvailableAsync(booking.RoomId, booking.StartDate, booking.EndDate, excludeBookingId))
+            throw new InvalidOperationException("Room is already booked for the selected interval.");
+    }
 
-	private static void UpdateFields(Booking target, Booking source)
-	{
-		target.UserId    = source.UserId;
-		target.RoomId    = source.RoomId;
-		target.StartDate = source.StartDate;
-		target.EndDate   = source.EndDate;
-	}
+    private static void UpdateFields(Booking target, Booking source)
+    {
+        target.UserId = source.UserId;
+        target.RoomId = source.RoomId;
+        target.StartDate = source.StartDate;
+        target.EndDate = source.EndDate;
+    }
 
-	private static void ValidateRange(DateTime start, DateTime end)
-	{
-		if (end <= start)
-			throw new ArgumentException("End date must be after start date.");
-	}
+    private static void ValidateRange(DateTime start, DateTime end)
+    {
+        if (end <= start)
+            throw new ArgumentException("End date must be after start date.");
+    }
 }

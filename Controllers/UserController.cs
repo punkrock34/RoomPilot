@@ -18,63 +18,68 @@ public class UserController : ControllerBase
     [HttpGet]
     public async Task<IActionResult> GetAll()
     {
-        var users = await _userService.GetAllAsync();
+        IEnumerable<User> users = await _userService.GetAllAsync();
         return Ok(users);
     }
 
     [HttpGet("{id}")]
     public async Task<IActionResult> GetById(int id)
     {
-        var user = await _userService.GetByIdAsync(id);
-        return user is null ? NotFound() : Ok(user);
+        User? user = await _userService.GetByIdAsync(id);
+        return OkOrNotFound(user);
     }
 
     [HttpPost]
     public async Task<IActionResult> Create([FromBody] User user)
     {
-        if (user == null)
+        if (user is null)
             return BadRequest(new { message = "User payload cannot be null." });
 
         try
         {
-            var created = await _userService.CreateAsync(user);
-            return CreatedAtAction(nameof(GetById), new { id = created.Id }, created);
+            User createdUser = await _userService.CreateAsync(user);
+            return CreatedAtAction(nameof(GetById), new { id = createdUser.Id }, createdUser);
         }
-        catch (ArgumentException ex)
+        catch (Exception ex)
         {
-            return BadRequest(new { message = ex.Message });
-        }
-        catch (InvalidOperationException ex)
-        {
-            return Conflict(new { message = ex.Message });
+            return HandleError(ex);
         }
     }
 
     [HttpPut("{id}")]
     public async Task<IActionResult> Update(int id, [FromBody] User updatedUser)
     {
-        if (updatedUser == null)
+        if (updatedUser is null)
             return BadRequest(new { message = "User payload cannot be null." });
 
         try
         {
-            var user = await _userService.UpdateAsync(id, updatedUser);
-            return user is null ? NotFound() : Ok(user);
+            User? savedUser = await _userService.UpdateAsync(id, updatedUser);
+            return OkOrNotFound(savedUser);
         }
-        catch (ArgumentException ex)
+        catch (Exception ex)
         {
-            return BadRequest(new { message = ex.Message });
-        }
-        catch (InvalidOperationException ex)
-        {
-            return Conflict(new { message = ex.Message });
+            return HandleError(ex);
         }
     }
 
     [HttpDelete("{id}")]
     public async Task<IActionResult> Delete(int id)
     {
-        var deleted = await _userService.DeleteAsync(id);
-        return deleted ? NoContent() : NotFound();
+        bool deleted = await _userService.DeleteAsync(id);
+        if (!deleted)
+            return NotFound(new { message = "User not found." });
+        return NoContent();
     }
+
+    private IActionResult OkOrNotFound<T>(T? entity) =>
+        entity is null ? NotFound(new { message = "Resource not found." }) : Ok(entity);
+
+    private IActionResult HandleError(Exception ex) =>
+        ex switch
+        {
+            ArgumentException => BadRequest(new { message = ex.Message }),
+            InvalidOperationException => Conflict(new { message = ex.Message }),
+            _ => StatusCode(500, new { message = "Unexpected server error.", detail = ex.Message })
+        };
 }

@@ -8,108 +8,110 @@ namespace RoomPilot.Controllers;
 [Route("api/[controller]")]
 public class BookingController : ControllerBase
 {
-	private readonly IBookingService _bookingService;
+    private readonly IBookingService _bookingService;
 
-	public BookingController(IBookingService bookingService)
-	{
-		_bookingService = bookingService;
-	}
+    public BookingController(IBookingService bookingService)
+    {
+        _bookingService = bookingService;
+    }
 
-	[HttpGet]
-	public async Task<IActionResult> GetAll()
-	{
-		var bookings = await _bookingService.GetAllAsync();
-		return Ok(bookings);
-	}
+    [HttpGet]
+    public async Task<IActionResult> GetAll()
+    {
+        IEnumerable<Booking> bookings = await _bookingService.GetAllAsync();
+        return Ok(bookings);
+    }
 
-	[HttpGet("{id}")]
-	public async Task<IActionResult> GetById(int id)
-	{
-		var booking = await _bookingService.GetByIdAsync(id);
-		return OkOrNotFound(booking);
-	}
+    [HttpGet("{id}")]
+    public async Task<IActionResult> GetById(int id)
+    {
+        Booking? booking = await _bookingService.GetByIdAsync(id);
+        return OkOrNotFound(booking);
+    }
 
-	[HttpGet("/api/rooms/{roomId}/bookings")]
-	public async Task<IActionResult> GetByRoom(int roomId)
-	{
-		var list = await _bookingService.GetByRoomAsync(roomId);
-		return Ok(list);
-	}
+    [HttpGet("/api/rooms/{roomId}/bookings")]
+    public async Task<IActionResult> GetByRoom(int roomId)
+    {
+        IEnumerable<Booking> bookings = await _bookingService.GetByRoomAsync(roomId);
+        return Ok(bookings);
+    }
 
-	[HttpGet("/api/users/{userId}/bookings")]
-	public async Task<IActionResult> GetByUser(int userId)
-	{
-		var list = await _bookingService.GetByUserAsync(userId);
-		return Ok(list);
-	}
+    [HttpGet("/api/users/{userId}/bookings")]
+    public async Task<IActionResult> GetByUser(int userId)
+    {
+        IEnumerable<Booking> bookings = await _bookingService.GetByUserAsync(userId);
+        return Ok(bookings);
+    }
 
-	[HttpGet("availability")]
-	public async Task<IActionResult> CheckAvailability([FromQuery] int roomId, [FromQuery] DateTime start, [FromQuery] DateTime end)
-	{
-		try
-		{
-			var available = await _bookingService.IsRoomAvailableAsync(roomId, start, end);
-			return Ok(new { roomId, start, end, available });
-		}
-		catch (Exception ex)
-		{
-			return HandleError(ex);
-		}
-	}
+    [HttpGet("availability")]
+    public async Task<IActionResult> CheckAvailability([FromQuery] int roomId, [FromQuery] DateTime start, [FromQuery] DateTime end)
+    {
+        try
+        {
+            bool available = await _bookingService.IsRoomAvailableAsync(roomId, start, end);
+            return Ok(new { roomId, start, end, available });
+        }
+        catch (Exception ex)
+        {
+            return HandleError(ex);
+        }
+    }
 
-	[HttpPost]
-	public async Task<IActionResult> Create([FromBody] Booking booking)
-	{
-		if (booking is null)
-			return BadRequest(new { message = "Payload cannot be null." });
+    [HttpPost]
+    public async Task<IActionResult> Create([FromBody] Booking booking)
+    {
+        if (booking is null)
+            return BadRequest(new { message = "Payload cannot be null." });
 
-		try
-		{
-			var created = await _bookingService.CreateAsync(booking);
-			return CreatedAtAction(nameof(GetById), new { id = created.Id }, created);
-		}
-		catch (Exception ex)
-		{
-			return HandleError(ex);
-		}
-	}
+        try
+        {
+            Booking? created = await _bookingService.CreateAsync(booking);
+            return CreatedAtAction(nameof(GetById), new { id = created.Id }, created);
+        }
+        catch (Exception ex)
+        {
+            return HandleError(ex);
+        }
+    }
 
-	[HttpPut("{id}")]
-	public async Task<IActionResult> Update(int id, [FromBody] Booking updated)
-	{
-		if (updated is null)
-			return BadRequest(new { message = "Payload cannot be null." });
+    [HttpPut("{id}")]
+    public async Task<IActionResult> Update(int id, [FromBody] Booking updated)
+    {
+        if (updated is null)
+            return BadRequest(new { message = "Payload cannot be null." });
 
-		try
-		{
-			var saved = await _bookingService.UpdateAsync(id, updated);
-			return OkOrNotFound(saved);
-		}
-		catch (Exception ex)
-		{
-			return HandleError(ex);
-		}
-	}
+        try
+        {
+            Booking? saved = await _bookingService.UpdateAsync(id, updated);
+            return OkOrNotFound(saved);
+        }
+        catch (Exception ex)
+        {
+            return HandleError(ex);
+        }
+    }
 
-	[HttpDelete("{id}")]
-	public async Task<IActionResult> Delete(int id)
-	{
-		var ok = await _bookingService.DeleteAsync(id);
-		return ok ? NoContent() : NotFound();
-	}
+    [HttpDelete("{id}")]
+    public async Task<IActionResult> Delete(int id)
+    {
+        bool deleted = await _bookingService.DeleteAsync(id);
+        if (!deleted)
+            return NotFound(new { message = "Booking not found." });
+        return NoContent();
+    }
 
-	private IActionResult OkOrNotFound<T>(T? entity)
-	{
-		return entity is null ? NotFound(new { message = "Resource not found." }) : Ok(entity);
-	}
+    private IActionResult OkOrNotFound<T>(T? entity)
+    {
+        return entity is null ? NotFound(new { message = "Resource not found." }) : Ok(entity);
+    }
 
-	private IActionResult HandleError(Exception ex)
-	{
-		return ex switch
-		{
-			ArgumentException => BadRequest(new { message = ex.Message }),
-			InvalidOperationException => Conflict(new { message = ex.Message }),
-			_ => StatusCode(500, new { message = "Unexpected server error.", detail = ex.Message })
-		};
-	}
+    private IActionResult HandleError(Exception ex)
+    {
+        return ex switch
+        {
+            ArgumentException => BadRequest(new { message = ex.Message }),
+            InvalidOperationException => Conflict(new { message = ex.Message }),
+            _ => StatusCode(500, new { message = "Unexpected server error.", detail = ex.Message })
+        };
+    }
 }
