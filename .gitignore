@@ -1,0 +1,69 @@
+### === .NET / C# ===
+bin/
+obj/
+*.suo
+*.user
+*.userosscache
+*.sln.docstates
+*.csproj.user
+*.dbmdl
+*.pdb
+*.cache/
+*.log
+*.vspscc
+*.vssscc
+
+# ASP.NET scaffolding and local data
+App_Data/
+wwwroot/lib/
+wwwroot/assets/
+
+# Entity Framework / SQLite local DBs
+*.mdf
+*.ldf
+*.sqlite
+*.db
+
+### === Node / Vite / Frontend ===
+node_modules/
+dist/
+build/
+package-lock.json
+pnpm-lock.yaml
+yarn.lock
+
+# Vite cache
+.vite/
+vite.config.timestamp-*
+frontend/.vite/
+
+# Local environment
+.env
+.env.*
+
+### === IDE / OS files ===
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+### === Logs / Temp ===
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+*.log
+*.tmp
+
+### === Testing / Coverage ===
+coverage/
+*.lcov
+
+### === Husky / Prettier / ESLint artifacts ===
+.husky/_/
+.prettiercache
+eslintcache
+
+### === Build outputs / publish ===
+/publish/
+/artifacts/
+/wwwroot/assets/
