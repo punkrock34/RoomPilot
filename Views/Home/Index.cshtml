@@ -1,8 +1,20 @@
 ﻿@{
-    ViewData["Title"] = "Home Page";
+    ViewData["Title"] = "RoomPilot Dashboard";
 }
 
-<div class="text-center">
-    <h1 class="display-4">Welcome</h1>
-    <p>Learn about <a href="https://learn.microsoft.com/aspnet/core">building Web apps with ASP.NET Core</a>.</p>
+<div class="container text-center py-5">
+    <h1 class="display-5 fw-bold mb-4">Welcome to RoomPilot</h1>
+    <p class="lead mb-5">A lightweight hotel room booking system built with ASP.NET Core 8 + Vue 3 + EF Core.</p>
+
+    <div class="d-flex justify-content-center gap-3">
+        <a asp-controller="Users" asp-action="Index" class="btn btn-outline-primary btn-lg px-4">
+            Manage Users
+        </a>
+        <a asp-controller="Rooms" asp-action="Index" class="btn btn-outline-success btn-lg px-4">
+            Manage Rooms
+        </a>
+        <a asp-controller="Bookings" asp-action="Index" class="btn btn-outline-dark btn-lg px-4">
+            View Bookings
+        </a>
+    </div>
 </div>

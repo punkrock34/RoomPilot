@@ -4,6 +4,7 @@ import tsParser from '@typescript-eslint/parser';
 import vuePlugin from 'eslint-plugin-vue';
 import vueParser from 'vue-eslint-parser';
 import prettierConfig from 'eslint-config-prettier';
+import globals from 'globals';
 
 export default [
 	{
@@ -19,6 +20,10 @@ export default [
 				sourceType: 'module',
 				extraFileExtensions: ['.vue'],
 			},
+			globals: {
+				...globals.browser,
+				...globals.es2021,
+			},
 		},
 		plugins: {
 			'@typescript-eslint': tsPlugin,
@@ -32,7 +37,7 @@ export default [
 			'@typescript-eslint/no-unused-vars': ['warn', { argsIgnorePattern: '^_' }],
 		},
 	},
-  {
+	{
 		files: ['vite.config.{js,ts}'],
 		languageOptions: {
 			globals: {
@@ -40,6 +45,7 @@ export default [
 				module: 'readonly',
 				__dirname: 'readonly',
 				process: 'readonly',
+				...globals.node,
 			},
 		},
 	},

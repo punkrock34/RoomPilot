@@ -4,11 +4,15 @@ import path from 'path';
 
 export default defineConfig({
 	plugins: [vue()],
-	root: './src',
+	resolve: {
+		alias: {
+			'@': path.resolve(__dirname, 'src'),
+		},
+	},
 	build: {
-		outDir: '../../wwwroot/assets',
+		outDir: '../wwwroot/dist',
 		emptyOutDir: true,
-		manifest: true,
+		sourcemap: true,
 		rollupOptions: {
 			input: path.resolve(__dirname, 'src/main.ts'),
 		},
@@ -16,5 +20,6 @@ export default defineConfig({
 	server: {
 		port: 5173,
 		strictPort: true,
+		origin: 'http://localhost:5173',
 	},
 });

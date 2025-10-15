@@ -2,15 +2,15 @@ using Microsoft.AspNetCore.Mvc;
 using RoomPilot.Contract.Services;
 using RoomPilot.Models;
 
-namespace RoomPilot.Controllers;
+namespace RoomPilot.Controllers.Api;
 
 [ApiController]
-[Route("api/[controller]")]
-public class RoomController : ControllerBase
+[Route("api/rooms")]
+public class RoomApiController : ControllerBase
 {
     private readonly IRoomService _roomService;
 
-    public RoomController(IRoomService roomService)
+    public RoomApiController(IRoomService roomService)
     {
         _roomService = roomService;
     }
