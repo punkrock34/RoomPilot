@@ -13,8 +13,14 @@
 				<!-- Form -->
 				<div class="row g-2 align-items-end mb-4">
 					<div class="col-md-4">
-						<label class="form-label fw-bold">Name</label>
-						<input v-model="name" class="form-control" placeholder="Enter name" />
+						<label fo="name" class="form-label fw-bold">Name</label>
+						<input
+							name="name"
+							id="name"
+							v-model="name"
+							class="form-control"
+							placeholder="Enter name"
+						/>
 					</div>
 					<div class="col-md-5">
 						<label class="form-label fw-bold">Email</label>

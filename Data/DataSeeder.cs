@@ -1,3 +1,5 @@
+using System.Security.Cryptography;
+using System.Text;
 using RoomPilot.Models;
 
 namespace RoomPilot.Data;
@@ -11,12 +13,30 @@ public static class DataSeeder
         if (!context.Users.Any())
         {
             context.Users.AddRange(
-                new User { Name = "Alice Johnson", Email = "alice@example.com" },
-
-                new User { Name = "Bob Smith", Email = "bob@example.com" },
-
-                new User { Name = "Charlie Brown", Email = "charlie@example.com" }
+                new User
+                {
+                    Name = "Popus Razvan",
+                    Email = "razvan@example.com",
+                    PasswordHash = HashPassword("password123"),
+                    Role = "Admin"
+                },
+                new User
+                {
+                    Name = "Jane Doe",
+                    Email = "jane@example.com",
+                    PasswordHash = HashPassword("password123"),
+                    Role = "User"
+                },
+                new User
+                {
+                    Name = "Charlie Brown",
+                    Email = "charlie@example.com",
+                    PasswordHash = HashPassword("password123"),
+                    Role = "User"
+                }
             );
+
+            context.SaveChanges();
         }
 
         if (!context.Rooms.Any())
@@ -28,6 +48,8 @@ public static class DataSeeder
 
                 new Room { Name = "Event Hall", Capacity = 50 }
             );
+
+            context.SaveChanges();
         }
 
         if (!context.Bookings.Any())
@@ -58,8 +80,14 @@ public static class DataSeeder
                     EndDate = DateTime.Now.AddDays(3).AddHours(21)
                 }
             );
+            
+            context.SaveChanges();
         }
-
-        context.SaveChanges();
     }
+
+    private static string HashPassword(string password)
+    {
+        return Convert.ToBase64String(SHA256.HashData(Encoding.UTF8.GetBytes(password)));
+    }
+
 }

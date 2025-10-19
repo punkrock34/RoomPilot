@@ -1,3 +1,4 @@
+using System.Security.Cryptography;
 using Microsoft.AspNetCore.Mvc;
 using RoomPilot.Contract.Services;
 using RoomPilot.Models;
@@ -37,6 +38,9 @@ public class UserApiController : ControllerBase
 
         try
         {
+            if (!string.IsNullOrEmpty(user.PasswordHash))
+                user.PasswordHash = HashPassword(user.PasswordHash);
+
             User createdUser = await _userService.CreateAsync(user);
             return CreatedAtAction(nameof(GetById), new { id = createdUser.Id }, createdUser);
         }
@@ -82,4 +86,9 @@ public class UserApiController : ControllerBase
             InvalidOperationException => Conflict(new { message = ex.Message }),
             _ => StatusCode(500, new { message = "Unexpected server error.", detail = ex.Message })
         };
+
+    private static string HashPassword(string password)
+    {
+        return Convert.ToBase64String(SHA256.HashData(System.Text.Encoding.UTF8.GetBytes(password)));
+    }
 }
