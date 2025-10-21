@@ -6,7 +6,7 @@ export class RoomService extends BaseApiService<Room> {
 		super('/rooms');
 	}
 
-	async create(payload: Pick<Room, 'name' | 'capacity' | 'pricePerNight'>): Promise<Room> {
+	async create(payload: Pick<Room, 'name' | 'capacity'>): Promise<Room> {
 		return this.request<Room>('POST', '', payload);
 	}
 

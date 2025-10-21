@@ -1,17 +1,17 @@
+import { User } from '../types/models';
 import { BaseApiService } from './BaseApiService';
 
-interface LoginResponse {
-	token: string;
-	user: { id: number; name: string; email: string; role: string };
-}
-
-export class AuthService extends BaseApiService<LoginResponse> {
+export class AuthService extends BaseApiService<User> {
 	constructor() {
 		super('/auth');
 	}
 
+	async getCurrentUser() {
+		return this.request<User>('GET', '/me');
+	}
+
 	async login(credentials: { email: string; password: string; remember: boolean }) {
-		return this.request<LoginResponse>('POST', '/login', credentials);
+		return this.request<User>('POST', '/login', credentials);
 	}
 
 	async register(payload: { name: string; email: string; password: string }) {

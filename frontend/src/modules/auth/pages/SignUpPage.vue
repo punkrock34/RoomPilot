@@ -83,7 +83,7 @@ async function onSubmit() {
 		});
 
 		await handleApiResponse(res);
-		window.location.href = '/signin';
+		globalThis.window.location.href = '/signin';
 	} catch (err) {
 		error.value = getErrorMessage(err);
 	} finally {

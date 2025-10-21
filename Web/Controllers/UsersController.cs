@@ -8,26 +8,14 @@ namespace RoomPilot.Web.Controllers;
 public class UsersController : Controller
 {
     [HttpGet("")]
-    public IActionResult Index()
-    {
-        return View();
-    }
+    public IActionResult Index() => View();
 
     [HttpGet("create")]
-    public IActionResult Create()
-    {
-        return View();
-    }
+    public IActionResult Create() => View();
 
     [HttpGet("edit/{id}")]
-    public IActionResult Edit()
-    {
-        return View();
-    }
+    public IActionResult Edit() => View();
 
     [HttpGet("details/{id}")]
-    public IActionResult Details()
-    {
-        return View();
-    }
+    public IActionResult Details() => View();
 }

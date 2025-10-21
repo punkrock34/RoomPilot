@@ -16,6 +16,20 @@ public class AuthController : ControllerBase
 
     public AuthController(AppDbContext context) => _context = context;
 
+    [HttpGet("me")]
+    public async Task<IActionResult> GetCurrentUser()
+    {
+        var userId = HttpContext.Session.GetInt32("UserId");
+        if (userId is null)
+            return Unauthorized();
+
+        var user = await _context.Users.FindAsync(userId);
+        if (user is null)
+            return NotFound();
+
+        return Ok(new { user.Id, user.Name, user.Email, user.Role });
+    }
+
     [HttpPost("login")]
     public async Task<IActionResult> Login([FromBody] LoginRequest request)
     {

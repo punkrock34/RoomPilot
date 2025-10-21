@@ -8,6 +8,11 @@ import UsersCreatePage from './modules/users/pages/UsersCreatePage.vue';
 import UsersDetailsPage from './modules/users/pages/UsersDetailsPage.vue';
 import UsersEditPage from './modules/users/pages/UsersEditPage.vue';
 
+import RoomsIndexPage from './modules/rooms/pages/RoomsIndexPage.vue';
+import RoomsCreatePage from './modules/rooms/pages/RoomsCreatePage.vue';
+import RoomsDetailsPage from './modules/rooms/pages/RoomsDetailsPage.vue';
+import RoomsEditPage from './modules/rooms/pages/RoomsEditPage.vue';
+
 const controller = document.body.dataset.controller ?? '';
 const action = document.body.dataset.action ?? '';
 
@@ -21,6 +26,12 @@ const vuePages: Record<string, Record<string, Component>> = {
 		Create: UsersCreatePage,
 		Details: UsersDetailsPage,
 		Edit: UsersEditPage,
+	},
+	Rooms: {
+		Index: RoomsIndexPage,
+		Create: RoomsCreatePage,
+		Details: RoomsDetailsPage,
+		Edit: RoomsEditPage,
 	},
 };
 

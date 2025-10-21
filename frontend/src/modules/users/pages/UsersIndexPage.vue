@@ -99,6 +99,7 @@ function closeDeleteModal() {
 async function deleteUser() {
 	try {
 		await userService.delete(deleteModal.value.id);
+		users.value = users.value.filter((u) => u.id !== deleteModal.value.id);
 		showAlert('success', 'User deleted.');
 		await load();
 	} catch (err: unknown) {
