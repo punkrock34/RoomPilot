@@ -5,7 +5,7 @@ using Microsoft.EntityFrameworkCore.Infrastructure;
 using Microsoft.EntityFrameworkCore.Metadata;
 using Microsoft.EntityFrameworkCore.Migrations;
 using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
-using RoomPilot.Data;
+using RoomPilot.Infrastructure.Data;
 
 #nullable disable
 
@@ -25,7 +25,7 @@ namespace RoomPilot.Migrations
 
             SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
 
-            modelBuilder.Entity("RoomPilot.Models.Booking", b =>
+            modelBuilder.Entity("RoomPilot.Domain.Entities.Booking", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
@@ -54,7 +54,7 @@ namespace RoomPilot.Migrations
                     b.ToTable("Bookings");
                 });
 
-            modelBuilder.Entity("RoomPilot.Models.Room", b =>
+            modelBuilder.Entity("RoomPilot.Domain.Entities.Room", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
@@ -74,7 +74,7 @@ namespace RoomPilot.Migrations
                     b.ToTable("Rooms");
                 });
 
-            modelBuilder.Entity("RoomPilot.Models.User", b =>
+            modelBuilder.Entity("RoomPilot.Domain.Entities.User", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
@@ -95,15 +95,15 @@ namespace RoomPilot.Migrations
                     b.ToTable("Users");
                 });
 
-            modelBuilder.Entity("RoomPilot.Models.Booking", b =>
+            modelBuilder.Entity("RoomPilot.Domain.Entities.Booking", b =>
                 {
-                    b.HasOne("RoomPilot.Models.Room", "Room")
+                    b.HasOne("RoomPilot.Domain.Entities.Room", "Room")
                         .WithMany("Bookings")
                         .HasForeignKey("RoomId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
-                    b.HasOne("RoomPilot.Models.User", "User")
+                    b.HasOne("RoomPilot.Domain.Entities.User", "User")
                         .WithMany("Bookings")
                         .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.Cascade)
@@ -114,12 +114,12 @@ namespace RoomPilot.Migrations
                     b.Navigation("User");
                 });
 
-            modelBuilder.Entity("RoomPilot.Models.Room", b =>
+            modelBuilder.Entity("RoomPilot.Domain.Entities.Room", b =>
                 {
                     b.Navigation("Bookings");
                 });
 
-            modelBuilder.Entity("RoomPilot.Models.User", b =>
+            modelBuilder.Entity("RoomPilot.Domain.Entities.User", b =>
                 {
                     b.Navigation("Bookings");
                 });

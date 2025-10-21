@@ -93,6 +93,7 @@ import Alert from '../components/ui/Alert.vue';
 import type { Room } from '../models/Room';
 import { getErrorMessage } from '../logic/errors';
 
+const apiUrl = '/api/rooms';
 const name = ref('');
 const capacity = ref<number | null>(null);
 const pricePerNight = ref<number | null>(null);
@@ -110,7 +111,7 @@ function showAlert(type: 'success' | 'error' | 'info' | 'warning', message: stri
 }
 
 async function fetchRooms(): Promise<Room[]> {
-	const res = await fetch('/api/rooms');
+	const res = await fetch(apiUrl);
 	return handleApiResponse(res);
 }
 
@@ -123,7 +124,7 @@ async function createRoom() {
 
 	try {
 		await handleApiResponse(
-			await fetch('/api/rooms', {
+			await fetch(apiUrl, {
 				method: 'POST',
 				headers: { 'Content-Type': 'application/json' },
 				body: JSON.stringify({
@@ -154,7 +155,7 @@ async function updateRoom() {
 
 	try {
 		await handleApiResponse(
-			await fetch(`/api/rooms/${editingId.value}`, {
+			await fetch(`${apiUrl}/${editingId.value}`, {
 				method: 'PUT',
 				headers: { 'Content-Type': 'application/json' },
 				body: JSON.stringify({
@@ -177,7 +178,7 @@ async function deleteRoom(id: number) {
 	if (!confirm('Delete this room?')) return;
 
 	try {
-		await handleApiResponse(await fetch(`/api/rooms/${id}`, { method: 'DELETE' }));
+		await handleApiResponse(await fetch(`${apiUrl}/${id}`, { method: 'DELETE' }));
 		await load();
 		showAlert('success', 'Room deleted.');
 	} catch (err) {

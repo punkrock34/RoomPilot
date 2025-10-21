@@ -1,15 +1,20 @@
 using Microsoft.EntityFrameworkCore;
-using RoomPilot.Contract.Services;
-using RoomPilot.Data;
-using RoomPilot.Middleware;
-using RoomPilot.Services;
+using RoomPilot.Domain.Contract.Services;
+using RoomPilot.Infrastructure.Data;
+using RoomPilot.Api.Middleware;
+using RoomPilot.Domain.Services;
 
 WebApplicationBuilder builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddControllers();
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
-builder.Services.AddControllersWithViews();
+builder.Services.AddControllersWithViews()
+    .AddRazorOptions(o =>
+    {
+        o.ViewLocationFormats.Add("/Web/Views/{1}/{0}.cshtml");
+        o.ViewLocationFormats.Add("/Web/Views/Shared/{0}.cshtml");
+    });
 
 builder.Services.AddDistributedMemoryCache();
 builder.Services.AddSession(options =>

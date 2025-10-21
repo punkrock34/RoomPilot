@@ -110,6 +110,10 @@ import type { User } from '../models/User';
 import type { Room } from '../models/Room';
 import { getErrorMessage } from '../logic/errors';
 
+const apiUrl = '/api/bookings';
+const apiUsersUrl = '/api/users';
+const apiRoomsUrl = '/api/rooms';
+
 const users = ref<User[]>([]);
 const rooms = ref<Room[]>([]);
 const bookings = ref<Booking[]>([]);
@@ -129,7 +133,7 @@ function showAlert(type: 'success' | 'error' | 'info' | 'warning', message: stri
 }
 
 async function fetchBookings(): Promise<Booking[]> {
-	const res = await fetch('/api/booking');
+	const res = await fetch(apiUrl);
 	return handleApiResponse(res);
 }
 const { loading, data, error, load } = usePageLoader(fetchBookings);
@@ -145,8 +149,8 @@ function roomName(id: number) {
 }
 
 async function reloadAll() {
-	users.value = await handleApiResponse(await fetch('/api/users'));
-	rooms.value = await handleApiResponse(await fetch('/api/rooms'));
+	users.value = await handleApiResponse(await fetch(apiUsersUrl));
+	rooms.value = await handleApiResponse(await fetch(apiRoomsUrl));
 	await load();
 }
 
@@ -159,7 +163,7 @@ async function checkAvailability() {
 		end: endDate.value.toISOString(),
 	});
 	try {
-		const res = await fetch(`/api/booking/availability?${qs.toString()}`);
+		const res = await fetch(`${apiUrl}/availability?${qs.toString()}`);
 		const result = await handleApiResponse(res);
 		if (result.available) showAlert('success', 'Room is available');
 		else showAlert('error', 'Room is NOT available');
@@ -173,7 +177,7 @@ async function createBooking() {
 		return showAlert('warning', 'Please fill all fields.');
 	try {
 		await handleApiResponse(
-			await fetch('/api/booking', {
+			await fetch(apiUrl, {
 				method: 'POST',
 				headers: { 'Content-Type': 'application/json' },
 				body: JSON.stringify({
@@ -195,7 +199,7 @@ async function createBooking() {
 async function deleteBooking(id: number) {
 	if (!confirm('Delete this booking?')) return;
 	try {
-		await handleApiResponse(await fetch(`/api/booking/${id}`, { method: 'DELETE' }));
+		await handleApiResponse(await fetch(`${apiUrl}/${id}`, { method: 'DELETE' }));
 		await reloadAll();
 		showAlert('success', 'Booking deleted');
 	} catch (err: unknown) {

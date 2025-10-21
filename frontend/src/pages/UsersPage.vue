@@ -84,6 +84,7 @@ import { handleApiResponse } from '../logic/http';
 import type { User } from '../models/User';
 import { getErrorMessage } from '../logic/errors';
 
+const apiUrl = '/api/users';
 const name = ref('');
 const email = ref('');
 const editingId = ref<number | null>(null);
@@ -100,7 +101,7 @@ function showAlert(type: 'success' | 'error' | 'info' | 'warning', message: stri
 }
 
 async function fetchUsers(): Promise<User[]> {
-	const res = await fetch('/api/users');
+	const res = await fetch(apiUrl);
 	return handleApiResponse(res);
 }
 
@@ -113,7 +114,7 @@ async function createUser() {
 
 	try {
 		await handleApiResponse(
-			await fetch('/api/users', {
+			await fetch(apiUrl, {
 				method: 'POST',
 				headers: { 'Content-Type': 'application/json' },
 				body: JSON.stringify({ name: name.value, email: email.value }),
@@ -139,7 +140,7 @@ async function updateUser() {
 
 	try {
 		await handleApiResponse(
-			await fetch(`/api/users/${editingId.value}`, {
+			await fetch(`${apiUrl}/${editingId.value}`, {
 				method: 'PUT',
 				headers: { 'Content-Type': 'application/json' },
 				body: JSON.stringify({ name: name.value, email: email.value }),
@@ -158,7 +159,7 @@ async function deleteUser(id: number) {
 	if (!confirm('Delete this user?')) return;
 
 	try {
-		await handleApiResponse(await fetch(`/api/users/${id}`, { method: 'DELETE' }));
+		await handleApiResponse(await fetch(`${apiUrl}/${id}`, { method: 'DELETE' }));
 		await load();
 		showAlert('success', 'User deleted successfully.');
 	} catch (err: unknown) {
