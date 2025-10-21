@@ -1,10 +1,21 @@
 using Microsoft.AspNetCore.Mvc;
-using RoomPilot.Web.Attributes;
+using RoomPilot.Api.Attributes;
 
-namespace RoomPilot.Controllers.View;
+namespace RoomPilot.Web.Controllers;
 
-[RequireViewRole("Admin", "User")]
+[Route("bookings")]
+[RequireRole("Admin", "User")]
 public class BookingsController : Controller
 {
+    [HttpGet("")]
     public IActionResult Index() => View();
+
+    [HttpGet("details/{id}")]
+    public IActionResult Details() => View();
+
+    [HttpGet("create")]
+    public IActionResult Create() => View();
+
+    [HttpGet("edit/{id}")]
+    public IActionResult Edit() => View();
 }

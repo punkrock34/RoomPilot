@@ -15,7 +15,9 @@ export interface Room {
 export interface Booking {
 	id: number;
 	userId: number;
+	userName: string;
 	roomId: number;
+	roomName: string;
 	startDate: string;
 	endDate: string;
 }

@@ -6,8 +6,20 @@ export class BookingService extends BaseApiService<Booking> {
 		super('/bookings');
 	}
 
-	async create(payload: Omit<Booking, 'id'>): Promise<Booking> {
+	async create(
+		payload: Pick<Booking, 'userId' | 'roomId' | 'startDate' | 'endDate'>,
+	): Promise<Booking> {
 		return this.request<Booking>('POST', '', payload);
+	}
+
+	async update(id: number, payload: Partial<Booking>): Promise<Booking> {
+		return this.request<Booking>('PUT', `/${id}`, payload);
+	}
+
+	async getUnavailableDates(
+		roomId: number,
+	): Promise<{ id: number; start: string; end: string }[]> {
+		return this.request('GET', `/unavailable/${roomId}`);
 	}
 
 	async checkAvailability(params: {
