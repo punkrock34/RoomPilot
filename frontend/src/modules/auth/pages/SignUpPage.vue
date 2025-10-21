@@ -2,20 +2,41 @@
 	<BasePage title="Create Account" :loading="loading" :error="error">
 		<div class="card mx-auto" style="max-width: 400px">
 			<div class="card-body">
-				<form @submit.prevent="register">
+				<form @submit.prevent="onSubmit">
 					<div class="mb-3">
-						<label>Name</label>
-						<input v-model="name" type="text" class="form-control" required />
+						<label for="name" class="form-label fw-semibold">Name</label>
+						<input
+							id="name"
+							v-model="name"
+							type="text"
+							class="form-control"
+							placeholder="John Doe"
+							required
+						/>
 					</div>
 
 					<div class="mb-3">
-						<label>Email</label>
-						<input v-model="email" type="email" class="form-control" required />
+						<label for="email" class="form-label fw-semibold">Email</label>
+						<input
+							id="email"
+							v-model="email"
+							type="email"
+							class="form-control"
+							placeholder="you@example.com"
+							required
+						/>
 					</div>
 
 					<div class="mb-3">
-						<label>Password</label>
-						<input v-model="password" type="password" class="form-control" required />
+						<label for="password" class="form-label fw-semibold">Password</label>
+						<input
+							id="password"
+							v-model="password"
+							type="password"
+							class="form-control"
+							placeholder="••••••••"
+							required
+						/>
 					</div>
 
 					<button type="submit" class="btn btn-success w-100" :disabled="loading">
@@ -36,9 +57,9 @@
 
 <script setup lang="ts">
 import { ref } from 'vue';
-import BasePage from '../../components/layout/BasePage.vue';
-import { handleApiResponse } from '../../logic/http';
-import { getErrorMessage } from '../../logic/errors';
+import BasePage from '../../../ui/layout/BasePage.vue';
+import { handleApiResponse } from '../../../utils/http';
+import { getErrorMessage } from '../../../utils/errors';
 
 const name = ref('');
 const email = ref('');
@@ -46,7 +67,7 @@ const password = ref('');
 const loading = ref(false);
 const error = ref('');
 
-async function register() {
+async function onSubmit() {
 	loading.value = true;
 	error.value = '';
 
@@ -62,8 +83,8 @@ async function register() {
 		});
 
 		await handleApiResponse(res);
-		globalThis.window.location.href = '/signin';
-	} catch (err: unknown) {
+		window.location.href = '/signin';
+	} catch (err) {
 		error.value = getErrorMessage(err);
 	} finally {
 		loading.value = false;

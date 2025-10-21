@@ -21,7 +21,7 @@ const props = defineProps<{
 
 const emit = defineEmits(['close']);
 
-const alertClass = computed(function () {
+const alertClass = computed(() => {
 	switch (props.type) {
 		case 'success':
 			return 'alert-success';
@@ -34,7 +34,7 @@ const alertClass = computed(function () {
 	}
 });
 
-const iconClass = computed(function () {
+const iconClass = computed(() => {
 	switch (props.type) {
 		case 'success':
 			return 'bi bi-check-circle-fill text-success';

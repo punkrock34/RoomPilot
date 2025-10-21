@@ -49,5 +49,17 @@ export default [
 			},
 		},
 	},
+	{
+		files: ['src/**/*.ts'],
+		languageOptions: {
+			globals: {
+				...globals.browser,
+				fetch: 'readonly',
+				Request: 'readonly',
+				RequestInit: 'readonly',
+				Response: 'readonly',
+			},
+		},
+	},
 	prettierConfig,
 ];

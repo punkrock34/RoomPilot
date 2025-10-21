@@ -40,6 +40,10 @@ public class UserService : IUserService
 
         existingUser.Name = updatedUser.Name;
         existingUser.Email = updatedUser.Email;
+        existingUser.Role = updatedUser.Role;
+
+        if (!string.IsNullOrEmpty(updatedUser.PasswordHash))
+            existingUser.PasswordHash = updatedUser.PasswordHash;
 
         await _context.SaveChangesAsync();
         return existingUser;
@@ -58,10 +62,10 @@ public class UserService : IUserService
     private static void Validate(User user)
     {
         if (string.IsNullOrWhiteSpace(user.Name))
-            throw new ArgumentException("Name cannot be empty.", nameof(user.Name));
+            throw new ArgumentException("Name cannot be empty.");
 
         if (!IsValidEmail(user.Email))
-            throw new ArgumentException("Invalid email format.", nameof(user.Email));
+            throw new ArgumentException("Invalid email format.");
     }
 
     private async Task EnsureEmailIsUniqueAsync(string email, int? excludeId = null)

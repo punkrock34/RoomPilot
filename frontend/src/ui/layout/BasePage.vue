@@ -20,7 +20,7 @@
 </template>
 
 <script setup lang="ts">
-import LoadingSpinner from './LoadingSpinner.vue';
+import LoadingSpinner from '../feedback/LoadingSpinner.vue';
 
 defineProps<{
 	title: string;
@@ -30,7 +30,6 @@ defineProps<{
 </script>
 
 <style scoped>
-/* fade for spinner switch */
 .fade-enter-active,
 .fade-leave-active {
 	transition: opacity 0.25s ease;
@@ -40,7 +39,6 @@ defineProps<{
 	opacity: 0;
 }
 
-/* slide + fade for error alert */
 .slide-fade-enter-active,
 .slide-fade-leave-active {
 	transition: all 0.25s ease;

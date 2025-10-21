@@ -11,7 +11,6 @@ export function usePageLoader<T>(fetchFn: () => Promise<T>) {
 		try {
 			data.value = await fetchFn();
 		} catch (err) {
-			console.error(err);
 			error.value = (err as Error).message ?? 'Unexpected error';
 		} finally {
 			loading.value = false;

@@ -1,4 +1,6 @@
 using System.Security.Cryptography;
+using System.Text;
+using Api.DataTransfer.Requests;
 using Microsoft.AspNetCore.Mvc;
 using RoomPilot.Api.Attributes;
 using RoomPilot.Domain.Contract.Services;
@@ -53,15 +55,28 @@ public class UsersController : ControllerBase
     }
 
     [HttpPut("{id}")]
-    public async Task<IActionResult> Update(int id, [FromBody] User updatedUser)
+    public async Task<IActionResult> Update(int id, [FromBody] UserUpdateRequest request)
     {
-        if (updatedUser is null)
+        if (request is null)
             return BadRequest(new { message = "User payload cannot be null." });
 
         try
         {
-            User? savedUser = await _userService.UpdateAsync(id, updatedUser);
-            return OkOrNotFound(savedUser);
+            var currentUser = await _userService.GetByIdAsync(id);
+            if (currentUser is null)
+                return NotFound(new { message = "User not found." });
+
+            currentUser.Name = request.Name;
+            currentUser.Email = request.Email;
+            currentUser.Role = request.Role;
+
+            if (!string.IsNullOrEmpty(request.Password))
+            {
+                currentUser.PasswordHash = HashPassword(request.Password);
+            }
+
+            var updatedUser = await _userService.UpdateAsync(id, currentUser);
+            return Ok(updatedUser);
         }
         catch (Exception ex)
         {
@@ -72,10 +87,13 @@ public class UsersController : ControllerBase
     [HttpDelete("{id}")]
     public async Task<IActionResult> Delete(int id)
     {
+        int? currentUserId = HttpContext.Session.GetInt32("UserId");
+
+        if (currentUserId == id)
+            return BadRequest(new { message = "You cannot delete your own account." });
+
         bool deleted = await _userService.DeleteAsync(id);
-        if (!deleted)
-            return NotFound(new { message = "User not found." });
-        return NoContent();
+        return deleted ? NoContent() : NotFound(new { message = "User not found." });
     }
 
     private IActionResult OkOrNotFound<T>(T? entity) =>
